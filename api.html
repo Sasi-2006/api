@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather API</title>
+    <style>
+        body{
+            text-align: center;
+            font-family: sans-serif;
+            background: url("www.webp");
+            margin-top:100px;
+            color:darkred;
+        }
+        input,button{
+            padding:10px;
+            margin:20px;
+        }
+        #result{
+            margin-top:10px;
+            font-size:18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Weather API</h1>
+    <input type="text" id="cityInput" placeholder="Enter a city">
+    <button onclick="getWeather()">Get Weather</button>
+    <div id="result"></div>
+    <script>
+        async function getWeather() {
+            const city=document.getElementById('cityInput').value.trim();
+            const res=document.getElementById('result');
+            if(!city){
+                res.innerText='Please Enter a City...';
+                return;
+            }
+            res.innerText='Loading...';
+            const apiKey='443a5c8ec4008f344e1e8c438062fa54';
+            try{
+                const geo=await fetch(`https://nominatim.openstreetmap.org/search?city=${city}&format=json`);
+                const g= await geo.json();
+                if(!g.length){
+                    res.innerText='City not found!';
+                    return res;
+                }
+                const {lat,lon}=g[0];
+                const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+                const data=await w.json();
+                res.innerHTML=`${city}: <b>${data.current_weather.temperature}°C</b><br>${data.current_weather.windspeed}km/hr`;
+            }
+            catch(e){
+                res.innerText='Error Fetching Data...';
+            }
+        }
+    </script>
+</body>
+</html>
